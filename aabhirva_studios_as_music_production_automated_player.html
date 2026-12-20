@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aabhirva Studios & AS Music Production — Automated Music & Lyrics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#08090C',
+                        charcoal: '#11131A',
+                        slatepanel: '#181B24',
+                        ambercinema: '#F59E0B',
+                        crimsoncinema: '#DC2626',
+                        cyancinema: '#06B6D4',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #08090C;
+            color: #F3F4F6;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(17, 19, 26, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(245, 158, 11, 0.6);
+        }
+        /* Subtle Cinematic Glows */
+        .ambient-glow {
+            background: radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.09), transparent 40%),
+                        radial-gradient(circle at 85% 18%, rgba(220, 38, 38, 0.07), transparent 42%),
+                        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.05), transparent 45%);
+        }
+        /* Lyric Line Smooth Transitions */
+        .lyric-line {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.35s ease,
+                        color 0.25s ease,
+                        text-shadow 0.3s ease;
+        }
+        .lyric-active {
+            color: #FFFFFF;
+            text-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+            transform: scale(1.03);
+        }
+        /* Custom Range Input */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 13px;
+            width: 13px;
+            border-radius: 9999px;
+            background: #F59E0B;
+            margin-top: -4px;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        /* Equalizer Bar Animation */
+        @keyframes eqBounce {
+            0%, 100% { height: 22%; }
+            50% { height: 92%; }
+        }
+        .eq-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background: linear-gradient(to top, #F59E0B, #06B6D4);
+            animation: eqBounce 0.9s ease-in-out infinite;
+        }
+        .eq-paused .eq-bar {
+            animation-play-state: paused;
+            height: 25% !important;
+        }
+        /* Pulse for Tap to Sync */
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(6, 182, 212, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+        }
+        .sync-pulse {
+            animation: pulseRing 1.4s infinite;
+        }
+    </style>
+</head>
+<body class="ambient-glow min-h-screen flex flex-col selection:bg-ambercinema/30 selection:text-white">
+
+    <!-- Hidden Real Audio Element (for uploaded MP3/WAV files) -->
+    <audio id="realAudio" preload="metadata"></audio>
+
+    <!-- Toast Notification Container (No alert()/confirm()) -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/85 backdrop-blur-xl">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <!-- Brand Identity with Production House SVG Logos -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Aabhirva Studios Emblem -->
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ambercinema via-crimsoncinema to-amber-500 p-[1px] shadow-lg shadow-ambercinema/20" title="Aabhirva Studios">
+                        <div class="w-full h-full rounded-[11px] bg-charcoal flex items-center justify-center p-1">
+                            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="asGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#FCD34D"/>
+                                        <stop offset="100%" stop-color="#F59E0B"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon points="32,6 56,54 44,54 32,28 20,54 8,54" fill="url(#asGoldGrad)"/>
+                                <rect x="21" y="38" width="22" height="5" rx="2" fill="#DC2626"/>
+                                <circle cx="32" cy="18" r="3" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <!-- AS Music Production Emblem -->
+                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-gradient-to-br from-crimsoncinema to-ambercinema p-[1px] shadow-lg shadow-crimsoncinema/20" title="AS Music Production">
+                        <div class="w-full h-full rounded-[11px] bg-charcoal flex items-center justify-center p-1">
+                            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="32" cy="32" r="24" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="6 3"/>
+                                <path d="M18 38 V26 M25 44 V20 M32 48 V16 M39 42 V22 M46 36 V28" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                                <circle cx="32" cy="32" r="3.5" fill="#DC2626"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                        Aabhirva Studios <span class="text-ambercinema font-bold">&amp; AS Music Production</span>
+                    </h1>
+                    <p class="text-[11px] text-gray-400 flex items-center gap-1.5 truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-crimsoncinema inline-block"></span>
+                        Official Music &amp; Synced Lyrics Portal • Founded by <span class="text-gray-200 font-semibold">Satyavrat</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Public vs Admin Mode) -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <!-- Admin Only Badge & Controls (hidden until logged in) -->
+                <span id="adminModeBadge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Admin Mode
+                </span>
+                <button id="openSyncBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-white/10 text-cyancinema transition">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Tap to Sync</span>
+                </button>
+                <button id="openSettingsBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-white/10 text-ambercinema transition">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Links &amp; Password</span>
+                </button>
+                <button id="openUploadBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-ambercinema/20 transition transform active:scale-95">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Admin Upload</span>
+                </button>
+                <button id="adminLogoutBtn" type="button"
+                    class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-red-500/20 border border-white/10 text-gray-300 hover:text-red-300 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Logout</span>
+                </button>
+
+                <!-- Public Admin Login Button -->
+                <button id="openAdminLoginBtn" type="button"
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slatepanel hover:bg-white/10 border border-ambercinema/30 text-ambercinema transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Admin Portal</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-5 pb-32 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Sidebar: Catalog / Library -->
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+            <div class="rounded-2xl bg-charcoal/90 border border-white/10 p-4 flex flex-col h-full lg:max-h-[calc(100vh-195px)] shadow-2xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="library" class="w-4 h-4 text-ambercinema"></i>
+                        Studio Catalog
+                        <span id="trackCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 text-gray-300">0</span>
+                    </h2>
+                    <button id="exportLrcBtn" type="button" title="Export active track lyrics as .LRC"
+                        class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-ambercinema flex items-center gap-1 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        .LRC
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative mb-3">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="searchInput" type="text" placeholder="Search songs, artists, albums..."
+                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-ambercinema/60 transition" />
+                </div>
+
+                <!-- Language Filter Chips -->
+                <div id="languageFilters" class="flex items-center gap-1.5 mb-3 overflow-x-auto pb-1">
+                    <button data-lang="All" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ambercinema text-obsidian transition shrink-0">All</button>
+                    <button data-lang="Hindi" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Hindi</button>
+                    <button data-lang="Telugu" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Telugu</button>
+                    <button data-lang="Odia" class="lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0">Odia</button>
+                </div>
+
+                <!-- Track List -->
+                <div id="trackList" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Main Stage: Now Playing Banner + Synchronized Lyrics View -->
+        <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-5 order-1 lg:order-2">
+
+            <!-- Now Playing Cinematic Hero Card -->
+            <div class="relative overflow-hidden rounded-2xl bg-charcoal border border-white/10 p-5 sm:p-6 shadow-2xl">
+                <div class="absolute inset-0 bg-gradient-to-r from-ambercinema/10 via-transparent to-cyancinema/10 pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                    <!-- Cover Art -->
+                    <div id="heroCoverWrap" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-white/15 shadow-xl shrink-0 bg-obsidian flex items-center justify-center">
+                        <img id="heroCoverImg" src="https://placehold.co/300x300/11131A/F59E0B?text=AS"
+                             onerror="this.src='https://placehold.co/300x300/11131A/F59E0B?text=Aabhirva'"
+                             alt="Track Cover Art" class="w-full h-full object-cover" />
+                    </div>
+
+                    <!-- Metadata -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span id="heroLangBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ambercinema/15 text-ambercinema border border-ambercinema/30">Hindi</span>
+                            <span id="heroProductionBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-crimsoncinema/15 text-red-300 border border-crimsoncinema/30">Aabhirva Studios</span>
+                            <span id="heroSourceBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cyancinema/15 text-cyancinema border border-cyancinema/30 flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                Synth Demo Loop
+                            </span>
+                            <span id="heroAlbum" class="text-xs text-gray-400 truncate">Safar: Boggie No. 5</span>
+                        </div>
+                        <h2 id="heroTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate">Select a Track</h2>
+                        <p id="heroArtist" class="text-sm text-gray-300 mt-0.5 truncate">sAkass • Aabhirva Studios</p>
+
+                        <!-- Quick Actions -->
+                        <div class="flex flex-wrap items-center gap-2 mt-4">
+                            <button id="heroPlayBtn" type="button"
+                                class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white text-obsidian hover:bg-ambercinema transition">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                <span>Play Track</span>
+                            </button>
+                            <button id="heroSyncBtn" type="button"
+                                class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-cyancinema transition">
+                                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                                <span>Tap-to-Sync Lyrics</span>
+                            </button>
+                            <button id="heroAutoSpaceBtn" type="button"
+                                class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 transition">
+                                <i data-lucide="wand-2" class="w-3.5 h-3.5 text-ambercinema"></i>
+                                <span>Auto-Space Timestamps</span>
+                            </button>
+                            <button id="heroEditBtn" type="button"
+                                class="admin-only hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span>Edit</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mini Animated Equalizer -->
+                    <div id="heroEqualizer" class="eq-paused hidden sm:flex items-end gap-1 h-12 px-2 shrink-0">
+                        <div class="eq-bar" style="animation-delay: 0.0s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.2s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.4s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.1s"></div>
+                        <div class="eq-bar" style="animation-delay: 0.3s"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Synchronized Scrolling Lyrics Stage -->
+            <div class="relative rounded-2xl bg-charcoal/85 border border-white/10 flex flex-col overflow-hidden shadow-2xl min-h-[380px] lg:h-[calc(100vh-375px)]">
+                <!-- Stage Header -->
+                <div class="px-5 py-3 border-b border-white/10 flex items-center justify-between bg-obsidian/50">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-gray-300">
+                        <i data-lucide="align-center" class="w-4 h-4 text-cyancinema"></i>
+                        <span>Synchronized Lyrics</span>
+                        <span class="text-gray-500 font-normal hidden sm:inline">• Click any line to jump playback</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="lyricsCountLabel" class="text-[11px] text-gray-400">0 lines</span>
+                    </div>
+                </div>
+
+                <!-- Scrollable Lyrics Container -->
+                <div id="lyricsContainer" class="flex-1 overflow-y-auto px-6 sm:px-10 py-24 space-y-5 scroll-smooth text-center lg:text-left">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Soft Top/Bottom Fade Masks -->
+                <div class="pointer-events-none absolute top-[45px] left-0 right-0 h-14 bg-gradient-to-b from-charcoal/95 to-transparent"></div>
+                <div class="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-charcoal/95 to-transparent"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Trending, Top Streaming, Latest Songs & Analytics Report -->
+    <section class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-8 space-y-6">
+        <!-- Highlights: Trending, Top Streaming & Latest Song -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-charcoal/90 border border-ambercinema/30 p-5 shadow-xl flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-ambercinema/15 border border-ambercinema/40 flex items-center justify-center text-ambercinema shrink-0">
+                    <i data-lucide="flame" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-ambercinema">Trending Now</p>
+                    <h4 id="highlightTrendingTitle" class="text-base font-extrabold text-white truncate mt-0.5">—</h4>
+                    <p id="highlightTrendingMeta" class="text-xs text-gray-400 truncate mt-0.5">0 streams</p>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-charcoal/90 border border-crimsoncinema/30 p-5 shadow-xl flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-crimsoncinema/15 border border-crimsoncinema/40 flex items-center justify-center text-red-400 shrink-0">
+                    <i data-lucide="trophy" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-red-400">Top Streaming Song</p>
+                    <h4 id="highlightTopTitle" class="text-base font-extrabold text-white truncate mt-0.5">—</h4>
+                    <p id="highlightTopMeta" class="text-xs text-gray-400 truncate mt-0.5">0 total streams</p>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-charcoal/90 border border-cyancinema/30 p-5 shadow-xl flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-cyancinema/15 border border-cyancinema/40 flex items-center justify-center text-cyancinema shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-cyancinema">Latest Release</p>
+                    <h4 id="highlightLatestTitle" class="text-base font-extrabold text-white truncate mt-0.5">—</h4>
+                    <p id="highlightLatestMeta" class="text-xs text-gray-400 truncate mt-0.5">Just published</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Streaming Analytics Report (Daily / Weekly / Monthly / Yearly) -->
+        <div class="rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide uppercase flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-ambercinema"></i>
+                        Streaming Performance Report
+                    </h3>
+                    <p class="text-xs text-gray-400">Live overview of song plays across Daily, Weekly, Monthly &amp; Yearly windows</p>
+                </div>
+                <div id="reportPeriodTabs" class="flex items-center gap-1.5 bg-obsidian/80 p-1 rounded-xl border border-white/10">
+                    <button data-period="daily" class="report-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-ambercinema text-obsidian transition">Daily</button>
+                    <button data-period="weekly" class="report-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:bg-white/10 transition">Weekly</button>
+                    <button data-period="monthly" class="report-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:bg-white/10 transition">Monthly</button>
+                    <button data-period="yearly" class="report-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:bg-white/10 transition">Yearly</button>
+                </div>
+            </div>
+
+            <!-- Summary KPI Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="rounded-xl bg-obsidian/70 border border-white/10 p-3.5">
+                    <p class="text-[11px] text-gray-400">Total Streams</p>
+                    <p id="reportTotalStreams" class="text-xl font-extrabold text-white mt-1">0</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/70 border border-white/10 p-3.5">
+                    <p class="text-[11px] text-gray-400">Growth Rate</p>
+                    <p id="reportGrowthRate" class="text-xl font-extrabold text-emerald-400 mt-1">+0%</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/70 border border-white/10 p-3.5">
+                    <p class="text-[11px] text-gray-400">Active Songs</p>
+                    <p id="reportActiveSongs" class="text-xl font-extrabold text-ambercinema mt-1">0</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/70 border border-white/10 p-3.5">
+                    <p class="text-[11px] text-gray-400">Top Language</p>
+                    <p id="reportTopLang" class="text-xl font-extrabold text-cyancinema mt-1">—</p>
+                </div>
+            </div>
+
+            <!-- Ranked Song Breakdown with Visual Bars -->
+            <div id="reportSongsList" class="space-y-3 pt-1">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Production Houses & Banners Showcase Strip + Rich Footer -->
+    <section class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-32 space-y-6">
+        <!-- Our Production Houses & Banners -->
+        <div class="rounded-2xl bg-charcoal/90 border border-white/10 p-5 sm:p-6 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide uppercase flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-ambercinema"></span>
+                        Our Production Houses &amp; Banners
+                    </h3>
+                    <p class="text-xs text-gray-400">Official music &amp; cinematic entertainment labels founded by <span class="text-ambercinema font-semibold">Satyavrat</span></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                <!-- 1. Aabhirva Studios -->
+                <div class="rounded-2xl bg-obsidian/80 border border-ambercinema/25 hover:border-ambercinema/60 p-4 flex flex-col items-center text-center transition group">
+                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-ambercinema/30 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="32,6 56,54 44,54 32,28 20,54 8,54" fill="#F59E0B"/>
+                            <rect x="21" y="38" width="22" height="5" rx="2" fill="#DC2626"/>
+                            <circle cx="32" cy="18" r="3.5" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-extrabold text-white">Aabhirva Studios</span>
+                    <span class="text-[10px] text-ambercinema mt-0.5">Flagship Banner</span>
+                </div>
+
+                <!-- 2. AS Music Production -->
+                <div class="rounded-2xl bg-obsidian/80 border border-crimsoncinema/25 hover:border-crimsoncinema/60 p-4 flex flex-col items-center text-center transition group">
+                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-crimsoncinema/30 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 3"/>
+                            <path d="M18 38 V26 M25 44 V20 M32 48 V16 M39 42 V22 M46 36 V28" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="32" cy="32" r="3.5" fill="#F59E0B"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-extrabold text-white">AS Music Production</span>
+                    <span class="text-[10px] text-red-400 mt-0.5">Audio &amp; Scoring</span>
+                </div>
+
+                <!-- 3. Nexora Studios -->
+                <div class="rounded-2xl bg-obsidian/80 border border-white/10 hover:border-ambercinema/50 p-4 flex flex-col items-center text-center transition group">
+                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-white/15 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="12,50 12,14 22,14 42,40 42,14 52,14 52,50 42,50 22,24 22,50" fill="#FFFFFF"/>
+                            <line x1="10" y1="54" x2="54" y2="10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-extrabold text-white">Nexora Studios</span>
+                    <span class="text-[10px] text-gray-400 mt-0.5">Digital &amp; Visuals</span>
+                </div>
+
+                <!-- 4. GMB Entertainments -->
+                <div class="rounded-2xl bg-obsidian/80 border border-white/10 hover:border-crimsoncinema/50 p-4 flex flex-col items-center text-center transition group">
+                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-white/15 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="10" width="48" height="44" rx="10" fill="none" stroke="#F59E0B" stroke-width="3"/>
+                            <path d="M22 24 H42 L38 32 L44 40 H20 L26 32 Z" fill="#DC2626"/>
+                            <circle cx="32" cy="32" r="3.5" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-extrabold text-white">GMB Entertainments</span>
+                    <span class="text-[10px] text-gray-400 mt-0.5">Mass Commercial</span>
+                </div>
+
+                <!-- 5. Music Production Odisha -->
+                <div class="rounded-2xl bg-obsidian/80 border border-white/10 hover:border-ambercinema/50 p-4 flex flex-col items-center text-center transition group col-span-2 sm:col-span-1">
+                    <div class="w-14 h-14 rounded-xl bg-charcoal border border-white/15 flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 transition">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="22" fill="none" stroke="#F59E0B" stroke-width="3"/>
+                            <path d="M32 10 L36 22 L48 22 L38 30 L42 42 L32 34 L22 42 L26 30 L16 22 L28 22 Z" fill="#DC2626"/>
+                            <circle cx="32" cy="30" r="4.5" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-extrabold text-white">Music Production Odisha</span>
+                    <span class="text-[10px] text-gray-400 mt-0.5">Regional Heritage</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Official Footer: Founder, Production Houses & All Streaming Platforms -->
+        <footer class="rounded-2xl bg-charcoal/95 border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Brand & Founder -->
+                <div class="lg:col-span-4 space-y-2">
+                    <h4 class="text-base font-extrabold text-white">
+                        Aabhirva Studios <span class="text-ambercinema">&amp; AS Music Production</span>
+                    </h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Automated Music &amp; Synchronized Lyrics Distribution Platform showcasing Hindi, Telugu &amp; Odia releases.
+                    </p>
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-ambercinema/10 border border-ambercinema/30 text-xs font-bold text-ambercinema mt-2">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        Founded by Satyavrat
+                    </div>
+                </div>
+
+                <!-- Production Houses List -->
+                <div class="lg:col-span-3 space-y-2">
+                    <h5 class="text-xs font-bold uppercase tracking-wider text-gray-300">Production Houses</h5>
+                    <ul class="space-y-1.5 text-xs text-gray-400">
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-ambercinema"></span>Aabhirva Studios</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-crimsoncinema"></span>AS Music Production</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Nexora Studios</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-ambercinema"></span>GMB Entertainments</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-crimsoncinema"></span>Music Production Odisha</li>
+                    </ul>
+                </div>
+
+                <!-- All Streaming Platforms -->
+                <div class="lg:col-span-5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-gray-300">Stream Everywhere</h5>
+                        <button id="footerEditLinksBtn" type="button"
+                            class="admin-only hidden items-center gap-1 text-[10px] font-semibold text-ambercinema hover:text-amber-300 transition">
+                            <i data-lucide="pencil" class="w-3 h-3"></i>
+                            Edit Links
+                        </button>
+                    </div>
+                    <div id="streamingPlatformsGrid" class="flex flex-wrap gap-2">
+                        <!-- Populated dynamically with saved artist channel URLs -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 text-center text-xs text-gray-500">
+                &copy; 2026 Aabhirva Studios &amp; AS Music Production. Founded by <span class="text-gray-300 font-semibold">Satyavrat</span>. All Rights Reserved.
+            </div>
+        </footer>
+    </section>
+
+    <!-- Sticky Bottom Player Bar -->
+    <footer class="fixed bottom-0 left-0 right-0 z-40 bg-obsidian/92 backdrop-blur-xl border-t border-white/10 px-4 sm:px-6 py-3">
+        <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 items-center gap-3">
+            <!-- Left: Active Track Summary -->
+            <div class="md:col-span-4 flex items-center gap-3 min-w-0">
+                <img id="barCoverImg" src="https://placehold.co/100x100/11131A/F59E0B?text=AS"
+                     onerror="this.src='https://placehold.co/100x100/11131A/F59E0B?text=AS'"
+                     alt="Cover" class="w-11 h-11 rounded-xl object-cover border border-white/10 shrink-0" />
+                <div class="min-w-0">
+                    <div id="barTitle" class="text-sm font-bold text-white truncate">No Track Selected</div>
+                    <div id="barArtist" class="text-xs text-gray-400 truncate">Aabhirva Studios</div>
+                </div>
+            </div>
+
+            <!-- Center: Playback Controls & Progress Bar -->
+            <div class="md:col-span-5 flex flex-col items-center gap-1.5">
+                <div class="flex items-center gap-4">
+                    <button id="prevBtn" type="button" title="Previous Track" class="text-gray-400 hover:text-white transition p-1">
+                        <i data-lucide="skip-back" class="w-5 h-5"></i>
+                    </button>
+                    <button id="playPauseBtn" type="button" title="Play / Pause"
+                        class="w-10 h-10 rounded-full bg-gradient-to-br from-ambercinema to-amber-500 hover:from-amber-300 hover:to-amber-400 text-obsidian flex items-center justify-center shadow-lg shadow-ambercinema/25 transition transform active:scale-95">
+                        <i id="playPauseIcon" data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                    </button>
+                    <button id="nextBtn" type="button" title="Next Track" class="text-gray-400 hover:text-white transition p-1">
+                        <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                    </button>
+                    <button id="loopBtn" type="button" title="Toggle Loop" class="text-gray-400 hover:text-cyancinema transition p-1">
+                        <i data-lucide="repeat" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Seek Slider -->
+                <div class="w-full flex items-center gap-2.5">
+                    <span id="currentTimeLabel" class="text-[11px] font-mono text-gray-400 w-9 text-right">0:00</span>
+                    <input id="seekSlider" type="range" min="0" max="100" step="0.1" value="0" class="flex-1" />
+                    <span id="durationLabel" class="text-[11px] font-mono text-gray-400 w-9">0:00</span>
+                </div>
+            </div>
+
+            <!-- Right: Volume & Mobile Sync -->
+            <div class="hidden md:flex md:col-span-3 items-center justify-end gap-3">
+                <button id="muteBtn" type="button" class="text-gray-400 hover:text-white transition">
+                    <i id="volumeIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.75" class="w-24" />
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Automated Upload / Edit Track -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-charcoal border border-white/15 shadow-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 id="uploadModalTitle" class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="upload-cloud" class="w-5 h-5 text-ambercinema"></i>
+                        Automated Track Upload
+                    </h3>
+                    <p class="text-xs text-gray-400">Drop audio &amp; lyrics files — metadata auto-fills instantly.</p>
+                </div>
+                <button id="closeUploadModal" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="uploadForm" class="space-y-4">
+                <input type="hidden" id="editTrackId" value="" />
+
+                <!-- Drag & Drop Zone -->
+                <div id="dropZone"
+                    class="border-2 border-dashed border-white/15 hover:border-ambercinema/60 rounded-2xl p-5 text-center bg-obsidian/60 transition cursor-pointer">
+                    <i data-lucide="file-audio" class="w-8 h-8 text-ambercinema mx-auto mb-2"></i>
+                    <p class="text-sm font-semibold text-white">Drag &amp; drop <span class="text-ambercinema">.mp3 / .wav</span> and <span class="text-cyancinema">.lrc / .txt</span> files here</p>
+                    <p class="text-xs text-gray-400 mt-1">Or select files manually below</p>
+                    <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+                        <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-white cursor-pointer transition">
+                            Choose Audio
+                            <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav" class="hidden" />
+                        </label>
+                        <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-cyancinema cursor-pointer transition">
+                            Choose Lyrics (.lrc/.txt)
+                            <input id="lyricsFileInput" type="file" accept=".lrc,.txt,text/plain" class="hidden" />
+                        </label>
+                        <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-ambercinema cursor-pointer transition">
+                            Choose Cover Art
+                            <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
+                        </label>
+                    </div>
+                    <p id="selectedFilesStatus" class="text-[11px] text-cyancinema mt-2.5 hidden"></p>
+                </div>
+
+                <!-- Auto-extracted Metadata -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Track Title *</label>
+                        <input id="metaTitle" type="text" required placeholder="e.g. Raat Ki Patri"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-ambercinema" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Artist / Composer</label>
+                        <input id="metaArtist" type="text" placeholder="sAkass"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-ambercinema" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Album / Project</label>
+                        <input id="metaAlbum" type="text" placeholder="Safar: Boggie No. 5"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-ambercinema" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Language Tag</label>
+                        <select id="metaLang"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-ambercinema">
+                            <option value="Hindi">Hindi</option>
+                            <option value="Telugu">Telugu</option>
+                            <option value="Odia">Odia</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Production House / Banner</label>
+                        <select id="metaProduction"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-ambercinema">
+                            <option value="Aabhirva Studios">Aabhirva Studios</option>
+                            <option value="AS Music Production">AS Music Production</option>
+                            <option value="Nexora Studios">Nexora Studios</option>
+                            <option value="GMB Entertainments">GMB Entertainments</option>
+                            <option value="Music Production Odisha">Music Production Odisha</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Lyrics Input -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-medium text-gray-300">Lyrics (LRC timestamps or plain text)</label>
+                        <span class="text-[11px] text-gray-500">Plain lines will be auto-spaced automatically</span>
+                    </div>
+                    <textarea id="metaLyrics" rows="6"
+                        placeholder="[00:00.00] Instrumental intro...&#10;[00:06.50] Or simply paste plain text lines here&#10;And use Tap-to-Sync or Auto-Space after saving!"
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs font-mono text-gray-100 focus:outline-none focus:border-cyancinema"></textarea>
+                </div>
+
+                <!-- Submit -->
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="cancelUploadBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-gray-300 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-ambercinema to-amber-500 text-obsidian hover:from-amber-400 hover:to-amber-400 transition">
+                        Save &amp; Publish Track
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Tap-to-Sync Lyrics Studio -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl rounded-2xl bg-charcoal border border-cyancinema/40 shadow-2xl p-5 sm:p-6 flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="timer" class="w-5 h-5 text-cyancinema"></i>
+                        Tap-to-Sync Lyrics Studio
+                    </h3>
+                    <p id="syncTrackLabel" class="text-xs text-gray-400">Syncing track — Press Spacebar or click Tap as each line begins.</p>
+                </div>
+                <button id="closeSyncModal" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Live Sync Clock & Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-obsidian/80 border border-white/10 mb-4">
+                <div class="flex items-center gap-3">
+                    <span id="syncClockLabel" class="font-mono text-lg font-bold text-cyancinema">00:00.00</span>
+                    <button id="syncPlayToggleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
+                        Play / Pause
+                    </button>
+                    <button id="resetSyncBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-gray-300 transition">
+                        Reset
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="autoSpaceInSyncBtn" type="button" class="px-3 py-1.5 rounded-lg bg-ambercinema/15 hover:bg-ambercinema/25 border border-ambercinema/30 text-xs font-semibold text-ambercinema transition">
+                        Auto-Space
+                    </button>
+                    <button id="tapSyncBtn" type="button" class="sync-pulse px-4 py-1.5 rounded-lg bg-cyancinema hover:bg-cyan-400 text-obsidian text-xs font-bold transition">
+                        Tap (Spacebar)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Sync Lines List -->
+            <div id="syncLinesList" class="flex-1 overflow-y-auto space-y-1.5 pr-1 mb-4 max-h-64">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                <button id="saveSyncBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyancinema to-ambercinema text-obsidian hover:opacity-90 transition">
+                    Apply Synced Lyrics
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Password-Protected Admin Login -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-charcoal border border-ambercinema/40 shadow-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-ambercinema/15 border border-ambercinema/40 flex items-center justify-center text-ambercinema">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Admin Portal Login</h3>
+                        <p class="text-[11px] text-gray-400">Authorized access for Satyavrat &amp; Studio Admins</p>
+                    </div>
+                </div>
+                <button id="closeAdminLoginModal" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="adminLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">Admin Password</label>
+                    <input id="adminPasswordInput" type="password" required placeholder="Enter private admin password"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-ambercinema" />
+                    <p id="adminLoginError" class="text-[11px] text-red-400 mt-1.5 hidden">Incorrect password. Access denied.</p>
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <button id="cancelAdminLoginBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-gray-300 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-ambercinema to-crimsoncinema text-white hover:from-amber-400 hover:to-red-500 transition">
+                        Unlock Admin Studio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Admin Settings (Streaming Platform Links & Change Password) -->
+    <div id="adminSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-charcoal border border-ambercinema/40 shadow-2xl p-5 sm:p-6 space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="settings" class="w-5 h-5 text-ambercinema"></i>
+                        Admin Settings: Links &amp; Security
+                    </h3>
+                    <p class="text-xs text-gray-400">Manage your official artist channel URLs and update your private password.</p>
+                </div>
+                <button id="closeSettingsModal" type="button" class="p-2 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Streaming Platform Links Form -->
+            <form id="streamingLinksForm" class="space-y-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-ambercinema flex items-center gap-1.5">
+                    <i data-lucide="link-2" class="w-4 h-4"></i>
+                    Artist Channel URLs
+                </h4>
+                <div id="streamingLinksInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Populated via JS -->
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-ambercinema to-amber-500 text-obsidian hover:from-amber-400 hover:to-amber-400 transition">
+                        Save Streaming Links
+                    </button>
+                </div>
+            </form>
+
+            <!-- Change Admin Password Form -->
+            <form id="changePasswordForm" class="space-y-3 pt-5 border-t border-white/10">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-crimsoncinema flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    Change Admin Password
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-300 mb-1">Current Password</label>
+                        <input id="currentPwInput" type="password" required placeholder="Current"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-crimsoncinema" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-300 mb-1">New Password</label>
+                        <input id="newPwInput" type="password" required minlength="4" placeholder="New password"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-crimsoncinema" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-300 mb-1">Confirm New Password</label>
+                        <input id="confirmPwInput" type="password" required minlength="4" placeholder="Confirm new"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-crimsoncinema" />
+                    </div>
+                </div>
+                <p id="changePwError" class="text-[11px] text-red-400 hidden"></p>
+                <div class="flex justify-end pt-1">
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-crimsoncinema to-ambercinema text-white hover:opacity-90 transition">
+                        Update Private Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+         * Aabhirva Studios & AS Music Production — Automated Music & Lyrics Prototype
+         * ============================================================================ */
+
+        const STORAGE_KEY = 'aabhirva_studios_catalog_v2';
+        const ADMIN_SESSION_KEY = 'aabhirva_admin_unlocked_v1';
+        const ADMIN_PW_STORAGE_KEY = 'aabhirva_admin_password_v1';
+        const STREAMING_LINKS_KEY = 'aabhirva_streaming_links_v1';
+        const DEFAULT_ADMIN_PASSWORD = 'admin123';
+        let isAdmin = false;
+
+        /* ---------------- Core State & Default Catalog ---------------- */
+        const DEFAULT_TRACKS = [
+            {
+                id: 'demo-safar',
+                title: 'Safar: Boggie No. 5',
+                artist: 'sAkass',
+                album: 'Safar: Boggie No. 5',
+                language: 'Hindi',
+                productionHouse: 'Aabhirva Studios',
+                duration: 42,
+                dailyStreams: 1840,
+                coverUrl: 'https://placehold.co/400x400/11131A/F59E0B?text=Safar',
+                isSynthDemo: true,
+                synthPreset: 'safar',
+                lyrics: [
+                    { time: 0.0, text: 'Raat ki patri pe chalti hai yeh gaadi' },
+                    { time: 6.0, text: 'Boggie number paanch mein yaadon ki bahaari' },
+                    { time: 12.5, text: 'Khidki se chhoot ke jaate hain saaye' },
+                    { time: 19.0, text: 'Har mod pe naye sapne bulaaye' },
+                    { time: 26.0, text: 'Aabhirva ki dhun mein khoya yeh safar' },
+                    { time: 33.0, text: 'Subah tak milegi nayi ek dagar' }
+                ]
+            },
+            {
+                id: 'demo-odia',
+                title: 'Megha Malhara',
+                artist: 'sAkass',
+                album: 'Odisha Echoes',
+                language: 'Odia',
+                productionHouse: 'Music Production Odisha',
+                duration: 38,
+                dailyStreams: 1290,
+                coverUrl: 'https://placehold.co/400x400/11131A/DC2626?text=Odia',
+                isSynthDemo: true,
+                synthPreset: 'odia',
+                lyrics: [
+                    { time: 0.0, text: 'Aasha re megha aase dhire dhire' },
+                    { time: 6.5, text: 'Mana ra sura baje gahira re' },
+                    { time: 13.0, text: 'Barsha ra chhita re bhije e mati' },
+                    { time: 20.0, text: 'Swapna ra dipa jale sara rati' },
+                    { time: 28.0, text: 'Odisha ra sura aaji baje hrudaye' }
+                ]
+            },
+            {
+                id: 'demo-telugu',
+                title: 'Neeli Aakasam',
+                artist: 'sAkass',
+                album: 'Nexora Singles',
+                language: 'Telugu',
+                productionHouse: 'Nexora Studios',
+                duration: 40,
+                dailyStreams: 1520,
+                coverUrl: 'https://placehold.co/400x400/11131A/06B6D4?text=Telugu',
+                isSynthDemo: true,
+                synthPreset: 'telugu',
+                lyrics: [
+                    { time: 0.0, text: 'Neeli aakasam lo merise tara' },
+                    { time: 7.0, text: 'Gunde lo mogindi kotha oka swara' },
+                    { time: 14.5, text: 'Gaali lo kalise ee ragam entho madhuram' },
+                    { time: 22.0, text: 'Manasu lo cherinde chiru chiru velugulu' },
+                    { time: 30.0, text: 'AS Music swarala tho prathi kshanam' }
+                ]
+            }
+        ];
+
+        let tracks = [];
+        let activeTrackId = null;
+        let searchQuery = '';
+        let activeLangFilter = 'All';
+        let isPlaying = false;
+        let isLooping = false;
+        let isMuted = false;
+        let currentVolume = 0.75;
+        let currentTimeSec = 0;
+        let playbackTimer = null;
+        let pendingAudioFile = null;
+        let pendingCoverFile = null;
+        const sessionAudioUrls = new Map();
+        const sessionCoverUrls = new Map();
+        let syncWorkingLines = [];
+        let syncCursor = 0;
+        let audioCtx = null;
+        let masterGain = null;
+        let synthInterval = null;
+        const realAudio = document.getElementById('realAudio');
+
+        /* ---------------- Core Helpers ---------------- */
+        function getAdminPassword() {
+            return localStorage.getItem(ADMIN_PW_STORAGE_KEY) || DEFAULT_ADMIN_PASSWORD;
+        }
+
+        function loadTracksFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                tracks = raw ? JSON.parse(raw) : DEFAULT_TRACKS.map(t => ({ ...t, lyrics: t.lyrics.map(l => ({ ...l })) }));
+                if (!Array.isArray(tracks) || !tracks.length) {
+                    tracks = DEFAULT_TRACKS.map(t => ({ ...t, lyrics: t.lyrics.map(l => ({ ...l })) }));
+                }
+            } catch (e) {
+                tracks = DEFAULT_TRACKS.map(t => ({ ...t, lyrics: t.lyrics.map(l => ({ ...l })) }));
+            }
+            if (!activeTrackId && tracks.length) {
+                activeTrackId = tracks[0].id;
+            }
+            renderTrackList();
+            if (activeTrackId) {
+                selectTrack(activeTrackId, false);
+            }
+        }
+
+        function saveTracksToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
+            } catch (e) {
+                console.warn('Could not save tracks:', e);
+            }
+        }
+
+        function getActiveTrack() {
+            return tracks.find(t => t.id === activeTrackId) || null;
+        }
+
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec || 0));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m}:${String(r).padStart(2, '0')}`;
+        }
+
+        function formatLrcTimestamp(sec) {
+            const s = Math.max(0, Number(sec) || 0);
+            const m = Math.floor(s / 60);
+            const rem = (s % 60).toFixed(2).padStart(5, '0');
+            return `${String(m).padStart(2, '0')}:${rem}`;
+        }
+
+        function parseLyricsText(rawText, duration = 45) {
+            const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return [];
+            const lrcRegex = /^\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]\s*(.*)$/;
+            const hasTimestamps = lines.some(l => lrcRegex.test(l));
+            if (hasTimestamps) {
+                return lines.map((line, i) => {
+                    const match = line.match(lrcRegex);
+                    if (match) {
+                        return { time: Number((parseInt(match[1], 10) * 60 + parseFloat(match[2])).toFixed(2)), text: match[3] || '...' };
+                    }
+                    return { time: i * 4, text: line };
+                }).sort((a, b) => a.time - b.time);
+            }
+            const step = Math.max(2, (duration - 2) / lines.length);
+            return lines.map((text, i) => ({ time: Number((i * step).toFixed(2)), text }));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const colorMap = {
+                success: 'border-emerald-500/40 text-emerald-200 bg-emerald-950/90',
+                warn: 'border-ambercinema/40 text-amber-200 bg-charcoal/95',
+                info: 'border-cyancinema/40 text-cyan-200 bg-charcoal/95'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md transition-all ${colorMap[type] || colorMap.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function applyAdminUI() {
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('hidden', !isAdmin);
+                if (el.tagName === 'BUTTON' || el.tagName === 'SPAN') {
+                    el.classList.toggle('flex', isAdmin);
+                }
+            });
+            const badge = document.getElementById('adminModeBadge');
+            const loginBtn = document.getElementById('openAdminLoginBtn');
+            if (badge) {
+                badge.classList.toggle('hidden', !isAdmin);
+                badge.classList.toggle('flex', isAdmin);
+            }
+            if (loginBtn) {
+                loginBtn.classList.toggle('hidden', isAdmin);
+            }
+            renderTrackList();
+            lucide.createIcons();
+        }
+
+        function renderTrackList() {
+            const listEl = document.getElementById('trackList');
+            const badgeEl = document.getElementById('trackCountBadge');
+            if (!listEl) return;
+
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = tracks.filter(t => {
+                const matchLang = activeLangFilter === 'All' || t.language === activeLangFilter;
+                const matchQ = !q ||
+                    (t.title || '').toLowerCase().includes(q) ||
+                    (t.artist || '').toLowerCase().includes(q) ||
+                    (t.album || '').toLowerCase().includes(q);
+                return matchLang && matchQ;
+            });
+
+            if (badgeEl) badgeEl.textContent = String(filtered.length);
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">No matching songs found.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(track => {
+                const isActive = track.id === activeTrackId;
+                const cover = sessionCoverUrls.get(track.id) || track.coverUrl;
+                return `
+                    <div data-track-id="${track.id}"
+                         class="track-row group flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition ${
+                             isActive
+                                 ? 'bg-ambercinema/15 border-ambercinema/40'
+                                 : 'bg-obsidian/60 border-white/5 hover:border-white/15 hover:bg-white/5'
+                         }">
+                        <img src="${cover}" onerror="this.src='https://placehold.co/100x100/11131A/F59E0B?text=AS'"
+                             alt="${track.title}" class="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0" />
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold truncate ${isActive ? 'text-ambercinema' : 'text-white'}">${track.title}</div>
+                            <div class="text-[11px] text-gray-400 truncate">${track.artist} • ${track.language}</div>
+                        </div>
+                        <span class="text-[10px] font-mono text-gray-500 shrink-0">${formatTime(track.duration)}</span>
+                        ${isAdmin ? `
+                            <button type="button" data-delete-id="${track.id}" title="Delete track"
+                                class="delete-track-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('.track-row').forEach(row => {
+                row.addEventListener('click', (e) => {
+                    if (e.target.closest('.delete-track-btn')) return;
+                    selectTrack(row.dataset.trackId, true);
+                });
+            });
+
+            listEl.querySelectorAll('.delete-track-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.deleteId;
+                    tracks = tracks.filter(t => t.id !== id);
+                    saveTracksToStorage();
+                    renderAnalyticsReport();
+                    if (activeTrackId === id) {
+                        activeTrackId = tracks[0]?.id || null;
+                        pausePlayback();
+                        if (activeTrackId) selectTrack(activeTrackId, false);
+                    }
+                    renderTrackList();
+                    showToast('Track removed from catalog.', 'info');
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderLyrics(track) {
+            const container = document.getElementById('lyricsContainer');
+            const countLabel = document.getElementById('lyricsCountLabel');
+            if (!container || !track) return;
+            const lines = track.lyrics || [];
+            if (countLabel) countLabel.textContent = `${lines.length} lines`;
+
+            if (!lines.length) {
+                container.innerHTML = `<p class="text-sm text-gray-500">No lyrics added for this track yet.</p>`;
+                return;
+            }
+
+            container.innerHTML = lines.map((line, i) => `
+                <div data-lyric-idx="${i}" data-lyric-time="${line.time}"
+                     class="lyric-line text-lg sm:text-2xl font-bold text-gray-500 hover:text-gray-200 cursor-pointer transition select-none">
+                    <span class="text-[10px] font-mono text-gray-600 mr-2 align-middle">${formatLrcTimestamp(line.time)}</span>
+                    ${line.text}
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.lyric-line').forEach(el => {
+                el.addEventListener('click', () => {
+                    seekTo(parseFloat(el.dataset.lyricTime) || 0);
+                    if (!isPlaying) startPlayback();
+                });
+            });
+            updateActiveLyric();
+        }
+
+        function updateActiveLyric() {
+            const track = getActiveTrack();
+            if (!track || !track.lyrics || !track.lyrics.length) return;
+            let activeIdx = 0;
+            for (let i = 0; i < track.lyrics.length; i++) {
+                if (currentTimeSec >= track.lyrics[i].time) activeIdx = i;
+                else break;
+            }
+            const els = document.querySelectorAll('#lyricsContainer .lyric-line');
+            els.forEach((el, i) => {
+                el.classList.toggle('lyric-active', i === activeIdx);
+                el.classList.toggle('text-gray-500', i !== activeIdx);
+            });
+            const activeEl = els[activeIdx];
+            if (activeEl && isPlaying) {
+                activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function selectTrack(id, autoPlay = false) {
+            const track = tracks.find(t => t.id === id);
+            if (!track) return;
+            pausePlayback();
+            activeTrackId = track.id;
+            currentTimeSec = 0;
+
+            const cover = sessionCoverUrls.get(track.id) || track.coverUrl;
+            document.getElementById('heroCoverImg').src = cover;
+            document.getElementById('barCoverImg').src = cover;
+            document.getElementById('heroTitle').textContent = track.title;
+            document.getElementById('barTitle').textContent = track.title;
+            document.getElementById('heroArtist').textContent = `${track.artist} • ${track.productionHouse || 'Aabhirva Studios'}`;
+            document.getElementById('barArtist').textContent = track.artist;
+            document.getElementById('heroAlbum').textContent = track.album || 'Single';
+            document.getElementById('heroLangBadge').textContent = track.language || 'Hindi';
+            document.getElementById('heroProductionBadge').textContent = track.productionHouse || 'Aabhirva Studios';
+
+            const audioUrl = sessionAudioUrls.get(track.id);
+            document.getElementById('heroSourceBadge').innerHTML = audioUrl
+                ? `<i data-lucide="disc-3" class="w-3 h-3"></i> Uploaded Audio`
+                : `<i data-lucide="sparkles" class="w-3 h-3"></i> Synth Demo Loop`;
+
+            if (audioUrl) {
+                realAudio.src = audioUrl;
+            } else {
+                realAudio.removeAttribute('src');
+            }
+
+            updateTimeUI();
+            renderTrackList();
+            renderLyrics(track);
+            lucide.createIcons();
+            if (autoPlay) startPlayback();
+        }
+
+        function updateTimeUI() {
+            const track = getActiveTrack();
+            const duration = track ? (realAudio.src && !isNaN(realAudio.duration) && realAudio.duration > 0 ? realAudio.duration : track.duration) : 0;
+            const pct = duration > 0 ? Math.min(100, (currentTimeSec / duration) * 100) : 0;
+            document.getElementById('currentTimeLabel').textContent = formatTime(currentTimeSec);
+            document.getElementById('durationLabel').textContent = formatTime(duration);
+            document.getElementById('seekSlider').value = String(pct);
+            const syncClock = document.getElementById('syncClockLabel');
+            if (syncClock) syncClock.textContent = formatLrcTimestamp(currentTimeSec);
+        }
+
+        function stopSynthLoop() {
+            if (synthInterval) {
+                clearInterval(synthInterval);
+                synthInterval = null;
+            }
+        }
+
+        function startSynthLoop(preset = 'safar') {
+            stopSynthLoop();
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    audioCtx = new Ctx();
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.value = isMuted ? 0 : currentVolume * 0.18;
+                    masterGain.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const scales = {
+                    safar: [220, 261.63, 293.66, 329.63, 392.0],
+                    odia: [246.94, 293.66, 329.63, 369.99, 440.0],
+                    telugu: [196.0, 246.94, 293.66, 329.63, 392.0]
+                };
+                const notes = scales[preset] || scales.safar;
+                let step = 0;
+                const playNote = () => {
+                    if (!audioCtx || !masterGain) return;
+                    const osc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = notes[step % notes.length];
+                    noteGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    noteGain.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + 0.08);
+                    noteGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.75);
+                    osc.connect(noteGain);
+                    noteGain.connect(masterGain);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.8);
+                    step++;
+                };
+                playNote();
+                synthInterval = setInterval(playNote, 850);
+            } catch (e) {
+                console.warn('Web Audio synth unavailable:', e);
+            }
+        }
+
+        function startPlayback() {
+            const track = getActiveTrack();
+            if (!track) return;
+            isPlaying = true;
+            document.getElementById('heroEqualizer')?.classList.remove('eq-paused');
+            const icon = document.getElementById('playPauseIcon');
+            if (icon) icon.setAttribute('data-lucide', 'pause');
+            lucide.createIcons();
+
+            if (sessionAudioUrls.get(track.id)) {
+                realAudio.volume = isMuted ? 0 : currentVolume;
+                realAudio.play().catch(() => {});
+            } else {
+                startSynthLoop(track.synthPreset);
+            }
+
+            if (playbackTimer) clearInterval(playbackTimer);
+            playbackTimer = setInterval(() => {
+                if (sessionAudioUrls.get(track.id) && !realAudio.paused) {
+                    currentTimeSec = realAudio.currentTime;
+                } else {
+                    currentTimeSec += 0.1;
+                }
+                const duration = (realAudio.src && !isNaN(realAudio.duration) && realAudio.duration > 0) ? realAudio.duration : track.duration;
+                if (currentTimeSec >= duration) {
+                    if (isLooping) {
+                        seekTo(0);
+                    } else {
+                        playNextTrack();
+                        return;
+                    }
+                }
+                updateTimeUI();
+                updateActiveLyric();
+            }, 100);
+        }
+
+        function pausePlayback() {
+            isPlaying = false;
+            if (playbackTimer) {
+                clearInterval(playbackTimer);
+                playbackTimer = null;
+            }
+            stopSynthLoop();
+            realAudio.pause();
+            document.getElementById('heroEqualizer')?.classList.add('eq-paused');
+            const icon = document.getElementById('playPauseIcon');
+            if (icon) icon.setAttribute('data-lucide', 'play');
+            lucide.createIcons();
+        }
+
+        function seekTo(pctOrSec) {
+            const track = getActiveTrack();
+            if (!track) return;
+            const duration = (realAudio.src && !isNaN(realAudio.duration) && realAudio.duration > 0) ? realAudio.duration : track.duration;
+            // If called from slider (0-100) treat as percentage when <= 100 and from input event, otherwise seconds
+            currentTimeSec = Math.max(0, Math.min(duration, pctOrSec));
+            if (sessionAudioUrls.get(track.id)) {
+                try { realAudio.currentTime = currentTimeSec; } catch (e) {}
+            }
+            updateTimeUI();
+            updateActiveLyric();
+        }
+
+        function playNextTrack() {
+            if (!tracks.length) return;
+            const idx = tracks.findIndex(t => t.id === activeTrackId);
+            const next = tracks[(idx + 1) % tracks.length];
+            selectTrack(next.id, true);
+        }
+
+        function playPrevTrack() {
+            if (!tracks.length) return;
+            const idx = tracks.findIndex(t => t.id === activeTrackId);
+            const prev = tracks[(idx - 1 + tracks.length) % tracks.length];
+            selectTrack(prev.id, true);
+        }
+
+        function openUploadModal(trackToEdit = null) {
+            if (!isAdmin) {
+                showToast('Please log into the Admin Portal first.', 'warn');
+                return;
+            }
+            pendingAudioFile = null;
+            pendingCoverFile = null;
+            document.getElementById('selectedFilesStatus').classList.add('hidden');
+            document.getElementById('uploadForm').reset();
+
+            if (trackToEdit) {
+                document.getElementById('uploadModalTitle').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-ambercinema"></i> Edit Track`;
+                document.getElementById('editTrackId').value = trackToEdit.id;
+                document.getElementById('metaTitle').value = trackToEdit.title || '';
+                document.getElementById('metaArtist').value = trackToEdit.artist || '';
+                document.getElementById('metaAlbum').value = trackToEdit.album || '';
+                document.getElementById('metaLang').value = trackToEdit.language || 'Hindi';
+                document.getElementById('metaProduction').value = trackToEdit.productionHouse || 'Aabhirva Studios';
+                document.getElementById('metaLyrics').value = (trackToEdit.lyrics || []).map(l => `[${formatLrcTimestamp(l.time)}] ${l.text}`).join('\n');
+            } else {
+                document.getElementById('uploadModalTitle').innerHTML = `<i data-lucide="upload-cloud" class="w-5 h-5 text-ambercinema"></i> Automated Track Upload`;
+                document.getElementById('editTrackId').value = '';
+            }
+
+            const modal = document.getElementById('uploadModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        const STREAMING_PLATFORMS = [
+            { id: 'spotify', name: 'Spotify', icon: 'music', color: 'text-emerald-400', placeholder: 'https://open.spotify.com/artist/...' },
+            { id: 'apple', name: 'Apple Music', icon: 'headphones', color: 'text-pink-400', placeholder: 'https://music.apple.com/artist/...' },
+            { id: 'youtube', name: 'YouTube Music', icon: 'play-circle', color: 'text-red-500', placeholder: 'https://music.youtube.com/channel/...' },
+            { id: 'jiosaavn', name: 'JioSaavn', icon: 'disc-3', color: 'text-teal-400', placeholder: 'https://www.jiosaavn.com/artist/...' },
+            { id: 'gaana', name: 'Gaana', icon: 'radio', color: 'text-red-400', placeholder: 'https://gaana.com/artist/...' },
+            { id: 'wynk', name: 'Wynk Music', icon: 'audio-lines', color: 'text-amber-400', placeholder: 'https://wynk.in/music/artist/...' },
+            { id: 'amazon', name: 'Amazon Music', icon: 'volume-2', color: 'text-cyan-400', placeholder: 'https://music.amazon.com/artists/...' },
+            { id: 'hungama', name: 'Hungama', icon: 'sparkles', color: 'text-orange-400', placeholder: 'https://www.hungama.com/artist/...' },
+            { id: 'boomplay', name: 'Boomplay', icon: 'zap', color: 'text-sky-400', placeholder: 'https://www.boomplay.com/artists/...' },
+            { id: 'soundcloud', name: 'SoundCloud', icon: 'cloud', color: 'text-orange-500', placeholder: 'https://soundcloud.com/...' }
+        ];
+
+        let streamingLinks = {};
+        let activeReportPeriod = 'daily';
+
+        const REPORT_PERIOD_CONFIG = {
+            daily: { label: 'Today', multiplier: 1, growth: '+14.2%' },
+            weekly: { label: 'Last 7 Days', multiplier: 6.4, growth: '+22.8%' },
+            monthly: { label: 'Last 30 Days', multiplier: 26.5, growth: '+31.5%' },
+            yearly: { label: 'This Year', multiplier: 310, growth: '+68.4%' }
+        };
+
+        function formatCompactNumber(num) {
+            if (num >= 1000000) return `${(num / 1000000).toFixed(2)}M`;
+            if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+            return String(Math.round(num));
+        }
+
+        function getSongBaseDailyStreams(track, idx) {
+            if (typeof track.dailyStreams === 'number') return track.dailyStreams;
+            const seed = (track.title || '').length * 137 + (idx + 1) * 420;
+            return seed;
+        }
+
+        function renderAnalyticsReport() {
+            const periodCfg = REPORT_PERIOD_CONFIG[activeReportPeriod] || REPORT_PERIOD_CONFIG.daily;
+            const list = Array.isArray(tracks) ? tracks : [];
+            const activeSongsEl = document.getElementById('reportActiveSongs');
+            if (!activeSongsEl) return;
+
+            const enriched = list.map((t, i) => {
+                const daily = getSongBaseDailyStreams(t, i);
+                return {
+                    track: t,
+                    daily,
+                    periodStreams: Math.round(daily * periodCfg.multiplier),
+                    yearlyStreams: Math.round(daily * REPORT_PERIOD_CONFIG.yearly.multiplier)
+                };
+            });
+
+            // Trending = highest daily streams
+            const byDaily = [...enriched].sort((a, b) => b.daily - a.daily);
+            const trending = byDaily[0];
+            if (trending) {
+                document.getElementById('highlightTrendingTitle').textContent = trending.track.title;
+                document.getElementById('highlightTrendingMeta').textContent = `${formatCompactNumber(trending.daily)} streams today • ${trending.track.language}`;
+            }
+
+            // Top Streaming = highest yearly streams
+            const byYearly = [...enriched].sort((a, b) => b.yearlyStreams - a.yearlyStreams);
+            const topSong = byYearly[0];
+            if (topSong) {
+                document.getElementById('highlightTopTitle').textContent = topSong.track.title;
+                document.getElementById('highlightTopMeta').textContent = `${formatCompactNumber(topSong.yearlyStreams)} total streams • ${topSong.track.artist}`;
+            }
+
+            // Latest Release = first item in catalog
+            const latest = list[0];
+            if (latest) {
+                document.getElementById('highlightLatestTitle').textContent = latest.title;
+                document.getElementById('highlightLatestMeta').textContent = `${latest.album || 'Single'} • ${latest.productionHouse || 'Aabhirva Studios'}`;
+            }
+
+            // Summary KPIs
+            const totalStreams = enriched.reduce((sum, item) => sum + item.periodStreams, 0);
+            document.getElementById('reportTotalStreams').textContent = formatCompactNumber(totalStreams);
+            document.getElementById('reportGrowthRate').textContent = periodCfg.growth;
+            activeSongsEl.textContent = String(list.length);
+
+            // Top Language
+            const langTotals = {};
+            enriched.forEach(item => {
+                const l = item.track.language || 'Hindi';
+                langTotals[l] = (langTotals[l] || 0) + item.periodStreams;
+            });
+            const topLang = Object.entries(langTotals).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('reportTopLang').textContent = topLang ? topLang[0] : '—';
+
+            // Ranked bars
+            const sortedForPeriod = [...enriched].sort((a, b) => b.periodStreams - a.periodStreams);
+            const maxStreams = Math.max(1, sortedForPeriod[0]?.periodStreams || 1);
+            const reportListEl = document.getElementById('reportSongsList');
+
+            if (!sortedForPeriod.length) {
+                reportListEl.innerHTML = `<p class="text-xs text-gray-400">No songs in catalog yet.</p>`;
+                return;
+            }
+
+            reportListEl.innerHTML = sortedForPeriod.map((item, idx) => {
+                const pct = Math.max(6, Math.round((item.periodStreams / maxStreams) * 100));
+                return `
+                    <div class="rounded-xl bg-obsidian/60 border border-white/5 p-3">
+                        <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-5 h-5 rounded-md bg-white/10 text-ambercinema font-bold text-[10px] flex items-center justify-center shrink-0">#${idx + 1}</span>
+                                <span class="font-bold text-white truncate">${item.track.title}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-gray-400 hidden sm:inline">${item.track.language}</span>
+                            </div>
+                            <span class="font-mono font-bold text-ambercinema shrink-0">${formatCompactNumber(item.periodStreams)} streams</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-ambercinema via-crimsoncinema to-cyancinema transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadStreamingLinks() {
+            try {
+                const raw = localStorage.getItem(STREAMING_LINKS_KEY);
+                streamingLinks = raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                streamingLinks = {};
+            }
+        }
+
+        function saveStreamingLinks() {
+            try {
+                localStorage.setItem(STREAMING_LINKS_KEY, JSON.stringify(streamingLinks));
+            } catch (e) {
+                console.warn('Could not save streaming links:', e);
+            }
+        }
+
+        function renderStreamingPlatforms() {
+            const grid = document.getElementById('streamingPlatformsGrid');
+            if (!grid) return;
+            grid.innerHTML = STREAMING_PLATFORMS.map(p => {
+                const url = (streamingLinks[p.id] || '').trim();
+                const hasUrl = Boolean(url);
+                return `
+                    <a href="${hasUrl ? url : '#'}"
+                       data-platform-id="${p.id}"
+                       data-platform-name="${p.name}"
+                       ${hasUrl ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                       class="stream-platform-link px-2.5 py-1.5 rounded-lg bg-obsidian border border-white/10 hover:border-ambercinema/50 text-[11px] font-semibold text-gray-200 hover:text-ambercinema transition flex items-center gap-1.5">
+                        <i data-lucide="${p.icon}" class="w-3 h-3 ${p.color}"></i>
+                        <span>${p.name}</span>
+                        ${hasUrl ? '<i data-lucide="external-link" class="w-2.5 h-2.5 text-gray-500"></i>' : ''}
+                    </a>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.stream-platform-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const url = (streamingLinks[link.dataset.platformId] || '').trim();
+                    if (!url) {
+                        e.preventDefault();
+                        showToast(`${link.dataset.platformName} artist link hasn't been added yet.`, 'info');
+                    }
+                });
+            });
+            lucide.createIcons();
+        }
+
+        function openAdminSettingsModal() {
+            if (!isAdmin) {
+                showToast('Please log into the Admin Portal first.', 'warn');
+                return;
+            }
+            const inputsWrap = document.getElementById('streamingLinksInputs');
+            inputsWrap.innerHTML = STREAMING_PLATFORMS.map(p => `
+                <div>
+                    <label class="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1">
+                        <i data-lucide="${p.icon}" class="w-3 h-3 ${p.color}"></i>
+                        ${p.name}
+                    </label>
+                    <input type="url" data-platform-input="${p.id}" value="${(streamingLinks[p.id] || '').replace(/"/g, '&quot;')}"
+                        placeholder="${p.placeholder}"
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-ambercinema" />
+                </div>
+            `).join('');
+
+            document.getElementById('changePasswordForm').reset();
+            document.getElementById('changePwError').classList.add('hidden');
+            const modal = document.getElementById('adminSettingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAdminSettingsModal() {
+            const modal = document.getElementById('adminSettingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleDroppedFiles(files) {
+            const status = document.getElementById('selectedFilesStatus');
+            const summary = [];
+
+            for (const file of files) {
+                if (file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/i.test(file.name)) {
+                    pendingAudioFile = file;
+                    const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+                    if (!document.getElementById('metaTitle').value) {
+                        document.getElementById('metaTitle').value = cleanName;
+                    }
+                    summary.push(`Audio: ${file.name}`);
+                } else if (/\.(lrc|txt)$/i.test(file.name)) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        document.getElementById('metaLyrics').value = e.target.result;
+                        showToast(`Loaded lyrics from ${file.name}`, 'success');
+                    };
+                    reader.readAsText(file);
+                    summary.push(`Lyrics: ${file.name}`);
+                } else if (file.type.startsWith('image/')) {
+                    pendingCoverFile = file;
+                    summary.push(`Cover: ${file.name}`);
+                }
+            }
+
+            if (summary.length) {
+                status.textContent = summary.join(' • ');
+                status.classList.remove('hidden');
+            }
+        }
+
+        /* ---------------- Tap-to-Sync Studio Logic ---------------- */
+        function openSyncModal() {
+            const track = getActiveTrack();
+            if (!track) return;
+            syncWorkingLines = (track.lyrics || []).map(l => ({ time: l.time, text: l.text }));
+            syncCursor = 0;
+            document.getElementById('syncTrackLabel').textContent = `Syncing: ${track.title} — Press Spacebar or click Tap as each line begins.`;
+            renderSyncLines();
+            const modal = document.getElementById('syncModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('syncModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderSyncLines() {
+            const container = document.getElementById('syncLinesList');
+            container.innerHTML = syncWorkingLines.map((line, i) => `
+                <div class="flex items-center gap-3 px-3 py-2 rounded-xl border text-xs transition ${
+                    i === syncCursor
+                        ? 'bg-cyancinema/15 border-cyancinema/60 text-white font-semibold'
+                        : i < syncCursor
+                            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-200'
+                            : 'bg-obsidian/60 border-white/5 text-gray-400'
+                }">
+                    <span class="font-mono text-[11px] w-16 shrink-0 ${i === syncCursor ? 'text-cyancinema' : 'text-gray-500'}">${formatLrcTimestamp(line.time)}</span>
+                    <span class="truncate">${line.text}</span>
+                </div>
+            `).join('');
+        }
+
+        function stampCurrentSyncLine() {
+            if (syncCursor >= syncWorkingLines.length) {
+                showToast('All lines stamped! Click "Apply Synced Lyrics".', 'success');
+                return;
+            }
+            syncWorkingLines[syncCursor].time = Number(currentTimeSec.toFixed(2));
+            syncCursor++;
+            renderSyncLines();
+        }
+
+        /* ---------------- Event Bindings ---------------- */
+        function bindEvents() {
+            // Player buttons
+            document.getElementById('playPauseBtn').addEventListener('click', () => isPlaying ? pausePlayback() : startPlayback());
+            document.getElementById('heroPlayBtn').addEventListener('click', () => isPlaying ? pausePlayback() : startPlayback());
+            document.getElementById('nextBtn').addEventListener('click', playNextTrack);
+            document.getElementById('prevBtn').addEventListener('click', playPrevTrack);
+
+            document.getElementById('loopBtn').addEventListener('click', (e) => {
+                isLooping = !isLooping;
+                e.currentTarget.classList.toggle('text-cyancinema', isLooping);
+                e.currentTarget.classList.toggle('text-gray-400', !isLooping);
+                showToast(isLooping ? 'Loop enabled' : 'Loop disabled', 'info');
+            });
+
+            document.getElementById('seekSlider').addEventListener('input', (e) => seekTo(parseFloat(e.target.value)));
+
+            document.getElementById('volumeSlider').addEventListener('input', (e) => {
+                currentVolume = parseFloat(e.target.value);
+                isMuted = currentVolume === 0;
+                realAudio.volume = currentVolume;
+                if (masterGain) masterGain.gain.value = currentVolume;
+            });
+
+            // Analytics Report Period Tabs
+            document.querySelectorAll('.report-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    activeReportPeriod = tab.dataset.period;
+                    document.querySelectorAll('.report-tab').forEach(t => {
+                        t.className = 'report-tab px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:bg-white/10 transition';
+                    });
+                    tab.className = 'report-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-ambercinema text-obsidian transition';
+                    renderAnalyticsReport();
+                });
+            });
+
+            // Search & Language Filters
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderTrackList();
+            });
+
+            document.querySelectorAll('.lang-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    activeLangFilter = chip.dataset.lang;
+                    document.querySelectorAll('.lang-chip').forEach(c => {
+                        c.className = 'lang-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-gray-300 hover:bg-white/10 transition shrink-0';
+                    });
+                    chip.className = 'lang-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ambercinema text-obsidian transition shrink-0';
+                    renderTrackList();
+                });
+            });
+
+            // Upload / Edit Modal
+            document.getElementById('openUploadBtn').addEventListener('click', () => openUploadModal());
+            document.getElementById('heroEditBtn').addEventListener('click', () => {
+                const t = getActiveTrack();
+                if (t) openUploadModal(t);
+            });
+            document.getElementById('closeUploadModal').addEventListener('click', closeUploadModal);
+            document.getElementById('cancelUploadBtn').addEventListener('click', closeUploadModal);
+
+            // Admin Login / Logout Events
+            const adminLoginModal = document.getElementById('adminLoginModal');
+            document.getElementById('openAdminLoginBtn').addEventListener('click', () => {
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('adminLoginError').classList.add('hidden');
+                adminLoginModal.classList.remove('hidden');
+                adminLoginModal.classList.add('flex');
+                document.getElementById('adminPasswordInput').focus();
+            });
+            const closeLogin = () => {
+                adminLoginModal.classList.add('hidden');
+                adminLoginModal.classList.remove('flex');
+            };
+            document.getElementById('closeAdminLoginModal').addEventListener('click', closeLogin);
+            document.getElementById('cancelAdminLoginBtn').addEventListener('click', closeLogin);
+
+            document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pw = document.getElementById('adminPasswordInput').value;
+                if (pw === getAdminPassword()) {
+                    isAdmin = true;
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                    applyAdminUI();
+                    closeLogin();
+                    showToast('Admin Portal unlocked! Upload, Edit & Settings enabled.', 'success');
+                } else {
+                    document.getElementById('adminLoginError').classList.remove('hidden');
+                }
+            });
+
+            // Admin Settings Modal (Streaming Links & Change Password)
+            document.getElementById('openSettingsBtn').addEventListener('click', openAdminSettingsModal);
+            document.getElementById('footerEditLinksBtn').addEventListener('click', openAdminSettingsModal);
+            document.getElementById('closeSettingsModal').addEventListener('click', closeAdminSettingsModal);
+
+            document.getElementById('streamingLinksForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const inputs = document.querySelectorAll('[data-platform-input]');
+                inputs.forEach(input => {
+                    const id = input.dataset.platformInput;
+                    const val = input.value.trim();
+                    if (val) streamingLinks[id] = val;
+                    else delete streamingLinks[id];
+                });
+                saveStreamingLinks();
+                renderStreamingPlatforms();
+                showToast('Streaming platform links saved!', 'success');
+            });
+
+            document.getElementById('changePasswordForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const current = document.getElementById('currentPwInput').value;
+                const next = document.getElementById('newPwInput').value;
+                const confirm = document.getElementById('confirmPwInput').value;
+                const errEl = document.getElementById('changePwError');
+
+                if (current !== getAdminPassword()) {
+                    errEl.textContent = 'Current password is incorrect.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (next !== confirm) {
+                    errEl.textContent = 'New passwords do not match.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (next.length < 4) {
+                    errEl.textContent = 'New password must be at least 4 characters.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                errEl.classList.add('hidden');
+                localStorage.setItem(ADMIN_PW_STORAGE_KEY, next);
+                document.getElementById('changePasswordForm').reset();
+                showToast('Admin password updated successfully!', 'success');
+            });
+
+            document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+                isAdmin = false;
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                applyAdminUI();
+                showToast('Logged out of Admin Portal.', 'info');
+            });
+
+            document.getElementById('audioFileInput').addEventListener('change', (e) => handleDroppedFiles(e.target.files));
+            document.getElementById('lyricsFileInput').addEventListener('change', (e) => handleDroppedFiles(e.target.files));
+            document.getElementById('coverFileInput').addEventListener('change', (e) => handleDroppedFiles(e.target.files));
+
+            document.getElementById('uploadForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('editTrackId').value;
+                const title = document.getElementById('metaTitle').value.trim();
+                const artist = document.getElementById('metaArtist').value.trim() || 'sAkass';
+                const album = document.getElementById('metaAlbum').value.trim() || 'AS Music Production';
+                const language = document.getElementById('metaLang').value;
+                const productionHouse = document.getElementById('metaProduction').value;
+                const rawLyrics = document.getElementById('metaLyrics').value;
+
+                if (!title) return;
+
+                const id = editId || `track-${Date.now()}`;
+                const existing = tracks.find(t => t.id === editId);
+                const duration = existing?.duration || 45;
+                const lyrics = parseLyricsText(rawLyrics, duration);
+
+                if (pendingAudioFile) {
+                    sessionAudioUrls.set(id, URL.createObjectURL(pendingAudioFile));
+                }
+                if (pendingCoverFile) {
+                    sessionCoverUrls.set(id, URL.createObjectURL(pendingCoverFile));
+                }
+
+                if (existing) {
+                    Object.assign(existing, { title, artist, album, language, productionHouse, lyrics });
+                    showToast(`Updated "${title}"`, 'success');
+                } else {
+                    tracks.unshift({
+                        id,
+                        title,
+                        artist,
+                        album,
+                        language,
+                        productionHouse,
+                        duration,
+                        coverUrl: `https://placehold.co/400x400/11131A/F59E0B?text=${encodeURIComponent(title.slice(0, 14))}`,
+                        isSynthDemo: !pendingAudioFile,
+                        synthPreset: language === 'Odia' ? 'odia' : (language === 'Telugu' ? 'telugu' : 'safar'),
+                        lyrics
+                    });
+                    showToast(`Published "${title}" to catalog!`, 'success');
+                }
+
+                saveTracksToStorage();
+                renderAnalyticsReport();
+                closeUploadModal();
+                selectTrack(id, false);
+            });
+
+            // Auto-Space Evenly
+            document.getElementById('heroAutoSpaceBtn').addEventListener('click', () => {
+                const track = getActiveTrack();
+                if (!track || !track.lyrics.length) return;
+                const step = Math.max(2, (track.duration - 2) / track.lyrics.length);
+                track.lyrics.forEach((l, i) => l.time = Number((i * step).toFixed(2)));
+                saveTracksToStorage();
+                renderLyrics(track);
+                showToast('Lyrics evenly auto-spaced across track duration!', 'success');
+            });
+
+            // Export .LRC
+            document.getElementById('exportLrcBtn').addEventListener('click', () => {
+                const track = getActiveTrack();
+                if (!track) return;
+                const lrc = track.lyrics.map(l => `[${formatLrcTimestamp(l.time)}] ${l.text}`).join('\n');
+                const blob = new Blob([lrc], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${track.title.replace(/[^a-z0-9]/gi, '_')}.lrc`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast(`Exported ${a.download}`, 'success');
+            });
+
+            // Tap-to-Sync Studio
+            document.getElementById('openSyncBtn').addEventListener('click', openSyncModal);
+            document.getElementById('heroSyncBtn').addEventListener('click', openSyncModal);
+            document.getElementById('closeSyncModal').addEventListener('click', closeSyncModal);
+            document.getElementById('syncPlayToggleBtn').addEventListener('click', () => isPlaying ? pausePlayback() : startPlayback());
+            document.getElementById('tapSyncBtn').addEventListener('click', stampCurrentSyncLine);
+            document.getElementById('resetSyncBtn').addEventListener('click', () => {
+                syncCursor = 0;
+                seekTo(0);
+                renderSyncLines();
+            });
+            document.getElementById('autoSpaceInSyncBtn').addEventListener('click', () => {
+                const track = getActiveTrack();
+                if (!track) return;
+                const step = Math.max(2, (track.duration - 2) / syncWorkingLines.length);
+                syncWorkingLines.forEach((l, i) => l.time = Number((i * step).toFixed(2)));
+                renderSyncLines();
+            });
+            document.getElementById('saveSyncBtn').addEventListener('click', () => {
+                const track = getActiveTrack();
+                if (!track) return;
+                track.lyrics = syncWorkingLines.sort((a, b) => a.time - b.time);
+                saveTracksToStorage();
+                renderLyrics(track);
+                closeSyncModal();
+                showToast('Synced timestamps saved!', 'success');
+            });
+
+            // Spacebar shortcut inside Sync Modal
+            window.addEventListener('keydown', (e) => {
+                const syncOpen = !document.getElementById('syncModal').classList.contains('hidden');
+                if (syncOpen && e.code === 'Space') {
+                    e.preventDefault();
+                    stampCurrentSyncLine();
+                }
+            });
+        }
+
+        /* ---------------- Initialization ---------------- */
+        function init() {
+            isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+            loadTracksFromStorage();
+            loadStreamingLinks();
+            renderStreamingPlatforms();
+            renderAnalyticsReport();
+            bindEvents();
+            applyAdminUI();
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
